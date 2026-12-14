@@ -41,6 +41,8 @@ The two services exchange JSON over HTTP. Each has a `GET /health` endpoint for 
 
 Send parcel and scans with id, at (ISO 8601 UTC) and status (accepted, in_transit, out_for_delivery, delivered). An empty scans array reads existing history. Conflicting reuse of an event ID returns HTTP 409.
 
+Timestamps may end in `Z` or `+00:00`. Up to six fractional digits are accepted to match stored microsecond precision. The response exposes the first and last scan timestamps and every distinct status at the latest instant. A consumer can inspect simultaneous statuses before treating the deterministic `current` field as the only status.
+
 From a running Compose stack, save this JSON as `input.json` and run the command below. On Windows use `curl.exe` if your shell aliases `curl`.
 
 ```json

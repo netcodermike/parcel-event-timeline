@@ -45,6 +45,11 @@
           "accepted",
           "out_for_delivery",
           "delivered"
+        ],
+        "firstScanAt": "2026-11-11T08:00:00.000000+00:00",
+        "lastScanAt": "2026-11-11T16:45:00.000000+00:00",
+        "latestStatuses": [
+          "delivered"
         ]
       }
     ],
@@ -57,6 +62,96 @@
       200,
       {
         "events": 3
+      }
+    ],
+    [
+      "No scans returns empty timestamp metadata",
+      {
+        "parcel": "NEW",
+        "scans": []
+      },
+      200,
+      {
+        "events": 0,
+        "firstScanAt": null,
+        "lastScanAt": null,
+        "latestStatuses": []
+      }
+    ],
+    [
+      "Latest simultaneous statuses retain distinct readings",
+      {
+        "parcel": "SAME",
+        "scans": [
+          {
+            "id": "first",
+            "at": "2026-11-11T08:00:00.123456Z",
+            "status": "accepted"
+          },
+          {
+            "id": "second",
+            "at": "2026-11-11T08:00:00.123456+00:00",
+            "status": "delivered"
+          }
+        ]
+      },
+      200,
+      {
+        "events": 2,
+        "latestStatuses": [
+          "accepted",
+          "delivered"
+        ],
+        "lastScanAt": "2026-11-11T08:00:00.123456+00:00"
+      }
+    ],
+    [
+      "Equivalent UTC retry remains idempotent",
+      {
+        "parcel": "SAME",
+        "scans": [
+          {
+            "id": "first",
+            "at": "2026-11-11T08:00:00.123456+00:00",
+            "status": "accepted"
+          }
+        ]
+      },
+      200,
+      {
+        "events": 2
+      }
+    ],
+    [
+      "Unsupported timestamp precision rejects the whole batch",
+      {
+        "parcel": "ROLLBACK",
+        "scans": [
+          {
+            "id": "one",
+            "at": "2026-11-11T08:00:00.123456Z",
+            "status": "accepted"
+          },
+          {
+            "id": "two",
+            "at": "2026-11-11T08:00:00.1234567Z",
+            "status": "accepted"
+          }
+        ]
+      },
+      400,
+      {}
+    ],
+    [
+      "Invalid batch left no partial scans",
+      {
+        "parcel": "ROLLBACK",
+        "scans": []
+      },
+      200,
+      {
+        "events": 0,
+        "latestStatuses": []
       }
     ]
   ]
